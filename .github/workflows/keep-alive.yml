@@ -1,16 +1,62 @@
 name: keep-alive
+
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
+
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping all Streamlit apps
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright
         run: |
-          curl -s "https://luciffar.streamlit.app/" > /dev/null
-          curl -s "https://luciffar-ods.streamlit.app/" > /dev/null
-          curl -s "https://luciffar-py.streamlit.app/" > /dev/null
-          curl -s "https://luciffar-yturl.streamlit.app/" > /dev/null
-          curl -s "https://luciffar-thinktank.streamlit.app/" > /dev/null
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Wake up all Streamlit apps
+        run: |
+          python - << 'PY'
+          from playwright.sync_api import sync_playwright
+
+          urls = [
+              "https://luciffar.streamlit.app/",
+              "https://luciffar-ods.streamlit.app/",
+              "https://luciffar-py.streamlit.app/",
+              "https://luciffar-yturl.streamlit.app/",
+              "https://luciffar-thinktank.streamlit.app/",
+              "https://luciffar-draw.streamlit.app/",
+              "https://luciffar-etf.streamlit.app/",
+          ]
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+
+              for url in urls:
+                  try:
+                      print(f"Checking {url}")
+                      page.goto(url, timeout=60000)
+                      # 等一下看有沒有出現休眠畫面
+                      page.wait_for_timeout(3000)
+
+                      # 如果有藍色 Yes 按鈕，就點它，跟你本地做的一樣
+                      btn = page.get_by_role("button", name="Yes, get this app back up!")
+                      if btn.count() > 0:
+                          print(f"  -> Sleeping, clicking Yes...")
+                          btn.first.click()
+                          # 等它醒來，最多等 90 秒
+                          page.wait_for_timeout(90000)
+                          print(f"  -> Woken Up!")
+                      else:
+                          print(f"  -> Already Active")
+                  except Exception as e:
+                      print(f"  -> Error: {e}")
+
+              browser.close()
+          PY
