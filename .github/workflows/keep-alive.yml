@@ -30,8 +30,6 @@ jobs:
               "https://luciffar-py.streamlit.app/",
               "https://luciffar-yturl.streamlit.app/",
               "https://luciffar-thinktank.streamlit.app/",
-              "https://luciffar-draw.streamlit.app/",
-              "https://luciffar-etf.streamlit.app/",
           ]
 
           with sync_playwright() as p:
@@ -42,15 +40,12 @@ jobs:
                   try:
                       print(f"Checking {url}")
                       page.goto(url, timeout=60000)
-                      # 等一下看有沒有出現休眠畫面
                       page.wait_for_timeout(3000)
 
-                      # 如果有藍色 Yes 按鈕，就點它，跟你本地做的一樣
                       btn = page.get_by_role("button", name="Yes, get this app back up!")
                       if btn.count() > 0:
                           print(f"  -> Sleeping, clicking Yes...")
                           btn.first.click()
-                          # 等它醒來，最多等 90 秒
                           page.wait_for_timeout(90000)
                           print(f"  -> Woken Up!")
                       else:
