@@ -1,0 +1,16 @@
+name: keep-alive
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping all Streamlit apps
+        run: |
+    curl -s "https://luciffar.streamlit.app/" > /dev/null
+    curl -s "https://luciffar-ods.streamlit.app/" > /dev/null
+    curl -s "https://luciffar-py.streamlit.app/" > /dev/null
+    curl -s "https://luciffar-yturl.streamlit.app/" > /dev/null
+    curl -s "https://luciffar-thinktank.streamlit.app/" > /dev/null
